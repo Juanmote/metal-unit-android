@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.apk
+*.obb
+*.keystore
+*.jks
+UnityProject/
+build/
+logs/
+game/
