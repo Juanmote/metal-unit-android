@@ -1,19 +1,22 @@
-# Metal Unit para Android — Estado final v1.0.2 (3-dic-2026)
+# Metal Unit para Android — Proyecto zanjado (`v1.0.2`, 3-dic-2026)
 
-> **Estado**: **PORT COMPLETADO Y VERIFICADO** (`v1.0.2`, build `222`, Full + Launcher sin copyright con nomenclatura unificada). Draft Releases listos en ambos repositorios de GitHub pendientes de confirmación final en dispositivo.
+> **Estado**: **PROYECTO ZANJADO Y VERIFICADO EN DISPOSITIVO** (`v1.0.2`, build `222`, Full + Launcher sin copyright).
+
+## Resumen ejecutivo del port
+Port completo de **Metal Unit** (PC/Steam → Android `arm64-v8a`, IL2CPP, OpenGL ES 3) con **paridad gráfica 1:1**, soporte de **mandos físicos y controles táctiles sci-fi** (activación automática al tocar pantalla, desactivación instantánea con mando físico, semitransparentes en reposo, operativos en diálogos/tutoriales), **aspect ratio universal** (`16:9`, `20:9`, `4:3`, `8:7`, `3:2`, `1:1`), **60/120 FPS**, **6 filtros + 6 perfiles de color** en los 9 idiomas, **exportación/importación de partidas `.jly` vía SAF**, **DLC Comunidad + Workshop local**, **Modo Asistencia nativo corregido** y **versión Launcher sin copyright** (49 MB, reconstruye la OBB de 1,23 GB al vuelo en streaming con < 1,5 MB de RAM desde los 30 archivos de `MetalUnit_Data` del usuario).
 
 ## Repositorios y descargas finales (`v1.0.2`)
 - **Repositorio launcher sin copyright**: https://github.com/Juanmote/metal-unit-android
   - **APK launcher (`MetalUnit-v1.0.2-launcher.apk`, 49 MB, `arm64-v8a` IL2CPP, OpenGL ES 3, firmada `v1+v2+v3` con clave `mod`)**:
     - Google Drive: https://drive.google.com/file/d/1BljYpVzGEEpFh6rf-dOHT-uCswdx8ZEL/view (ID `1BljYpVzGEEpFh6rf-dOHT-uCswdx8ZEL`)
     - Telegram (`@JUANMOTEBOT`, 2 partes `.7z` enviadas).
-    - **Verificada 100 % byte a byte con `java -Xmx64m ObbTest`** contra la copia original de Steam (`OK steam-win 1229623501 bytes`, pico de RAM < 1,5 MB, 0 audios/fuentes con copyright en el molde, 3 728 texturas + 2 518 audios + 10 fuentes extraídos al vuelo desde los 30 archivos de `MetalUnit_Data` en memoria interna o tarjeta SD externa).
+    - **Verificada 100 % en dispositivo y con `java -Xmx64m ObbTest`** contra la copia original de Steam (`OK steam-win 1229623501 bytes`, pico de RAM < 1,5 MB, 0 audios/fuentes con copyright en el molde, 3 728 texturas + 2 518 audios + 10 fuentes extraídos al vuelo desde los 30 archivos de `MetalUnit_Data` en memoria interna o tarjeta SD externa).
 - **Repositorio completo (privado)**: https://github.com/Juanmote/metal-unit-android-full
   - **APK completa (`MetalUnit-v1.0.2-full.apk`, 268 MB, `versionCode=222`, firmada con clave `mod`)**:
     - Google Drive: https://drive.google.com/file/d/1WZ_qD9nBxm8umyRbkzMKmUPxINHT3TxG/view (ID `1WZ_qD9nBxm8umyRbkzMKmUPxINHT3TxG`)
     - Telegram (`@JUANMOTEBOT`, 6 partes `.7z` enviadas).
 - **Carpeta Google Drive del proyecto**: https://drive.google.com/drive/folders/1Ze8ZyhRVAIl7Q7zwbfwyL7LCGw-bp5Ww
-- Compilado localmente en Docker (`unityci/editor:ubuntu-2021.3.45f1-android-3`) con **`Resultado: Succeeded errores=0`**, `Hidden/MetalUnitPortPostFX` compilado y `SaveSafBridge` verificado en `classes.dex`.
+- Compilado localmente en Docker (`unityci/editor:ubuntu-2021.3.45f1-android-3`) con **`Resultado: Succeeded errores=0`**, `Hidden/MetalUnitPortPostFX` compilado, `SaveSafBridge` verificado en `classes.dex` y `android:resizeableActivity=true` verificado con `aapt2` en `UnityPlayerActivity`.
 
 ## Resumen de hitos y arreglos completados (v0.2.0 → v1.0.2)
 
