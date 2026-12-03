@@ -1,26 +1,36 @@
-# Metal Unit para Android — Estado final v1.0 (2-dic-2026)
+# Metal Unit para Android — Estado final v1.0.1 (3-dic-2026)
 
-> **Estado**: **PORT COMPLETADO Y VERIFICADO** (`v1.0`, Full + Launcher sin copyright). Draft Releases `v1.0` listos en ambos repositorios de GitHub pendientes de prueba final del launcher en dispositivo.
+> **Estado**: **PORT COMPLETADO Y VERIFICADO** (`v1.0.1`, build `221`, Full + Launcher sin copyright con nomenclatura unificada). Draft Releases listos en ambos repositorios de GitHub pendientes de confirmación final en dispositivo.
 
-## Repositorios y descargas finales (`v1.0`)
+## Repositorios y descargas finales (`v1.0.1`)
 - **Repositorio launcher sin copyright**: https://github.com/Juanmote/metal-unit-android
-  - **APK launcher (`MetalUnit-v1.0-launcher.apk`, 49 MB, `arm64-v8a` IL2CPP, OpenGL ES 3, firmada con clave `mod`)**:
-    - Google Drive: https://drive.google.com/file/d/1fVMuYnB0UxbSNQvBFc2V1RcgfEDUvE99/view (ID `1fVMuYnB0UxbSNQvBFc2V1RcgfEDUvE99`)
+  - **APK launcher (`MetalUnit-v1.0.1-launcher.apk`, 49 MB, `arm64-v8a` IL2CPP, OpenGL ES 3, firmada `v1+v2+v3` con clave `mod`)**:
+    - Google Drive: https://drive.google.com/file/d/1FkwNV009oWsuum5BdCCgOMlh8Lvpb_Ta/view (ID `1FkwNV009oWsuum5BdCCgOMlh8Lvpb_Ta`)
     - Telegram (`@JUANMOTEBOT`, 2 partes `.7z` enviadas).
     - **Verificada 100 % byte a byte con `ObbTest`** contra la copia original de Steam (`OK steam-win 1229623501 bytes`, 0 audios/fuentes con copyright en el molde, 3 728 texturas + 2 518 audios + 10 fuentes extraídos al vuelo desde los 30 archivos de `MetalUnit_Data` en memoria interna o tarjeta SD externa).
 - **Repositorio completo (privado)**: https://github.com/Juanmote/metal-unit-android-full
-  - **APK completa (`MetalUnit-v0.2.13-219.apk` / `MetalUnit-v1.0-full.apk`, 254 MB, firmada con clave `mod`)**:
-    - Google Drive: https://drive.google.com/file/d/18WcKNvRJqew4TwZVsSdNosdKqi_1Ul30/view (ID `18WcKNvRJqew4TwZVsSdNosdKqi_1Ul30`)
+  - **APK completa (`MetalUnit-v1.0.1-full.apk`, 268 MB, `versionCode=221`, firmada con clave `mod`)**:
+    - Google Drive: https://drive.google.com/file/d/1Mh-BlWeCx5UlQwKuIWo9AGnFvY0tMvGm/view (ID `1Mh-BlWeCx5UlQwKuIWo9AGnFvY0tMvGm`)
     - Telegram (`@JUANMOTEBOT`, 6 partes `.7z` enviadas).
 - **Carpeta Google Drive del proyecto**: https://drive.google.com/drive/folders/1Ze8ZyhRVAIl7Q7zwbfwyL7LCGw-bp5Ww
 - Compilado localmente en Docker (`unityci/editor:ubuntu-2021.3.45f1-android-3`) con **`Resultado: Succeeded errores=0`**, `Hidden/MetalUnitPortPostFX` compilado y `SaveSafBridge` verificado en `classes.dex`.
 
-## Resumen de hitos y arreglos completados (v0.2.0 → v1.0)
+## Resumen de hitos y arreglos completados (v0.2.0 → v1.0.1)
+
+### 0-sexies. Corrección SAF Launcher, autoajuste 8:7 y nomenclatura unificada (`v1.0.1`, build `221`)
+- **Reconocimiento robusto de archivos Steam vía SAF (`tools/generica/MetalUnitSetupActivity.java`)**:
+  - Limpieza de caché `mListCache` al iniciar cada escaneo; búsqueda recursiva insensible a mayúsculas/minúsculas de `MetalUnit_Data` hasta profundidad 3 (detectando `sharedassets0.assets`, `sharedassets0.assets.resS` o `globalgamemanagers`).
+  - Resolución insensible a mayúsculas/minúsculas con rutas alternativas para `.bundle` (`StreamingAssets/aa/StandaloneWindows64/<name>`, `aa/StandaloneWindows64/<name>`, `StandaloneWindows64/<name>`, `StreamingAssets/<name>`, `<name>`).
+  - Corrección del chequeo de tamaño SAF (`size > 0 && size != s.size`) para evitar rechazos falsos en proveedores que devuelven tamaño `0` (la integridad sigue verificada byte a byte con CRC32).
+- **Autoajuste de interfaz para aspect ratio `8:7` (y `4:3`/`3:2`/`1:1`/`16:9`/`20:9`) (`tools/PortExtras.cs`, `tools/generica/AndroidManifest.xml`, `tools/AndroidManifest-full.xml`)**:
+  - `AdaptCanvasesForAspect()` en `PortExtrasRunner` aplica `CanvasScaler.ScreenMatchMode.Expand` a todos los canvas `ScaleWithScreenSize` (`referenceResolution.x >= 1280`) en `Awake()`, `OnSceneLoaded()` y al cambiar `Screen.width`/`Screen.height`, evitando recortes horizontales en pantallas `8:7`.
+  - Añadido `android:resizeableActivity="true"` en `<application>` para Launcher y Full.
+- **Firma y nomenclatura unificada**: `MetalUnit-v1.0.1-launcher.apk` (firmada `v1+v2+v3` con clave `mod`) y `MetalUnit-v1.0.1-full.apk` (ambas `versionCode=221`, `versionName=1.0.1`).
 
 ### 0-quinquies. Launcher sin copyright — Split Binary APK + OBB + SAF (`v1.0`, build `220`)
 - **Arquitectura Split Binary (`tools/generica/`)**: `MetalUnitBoot.cs` (escena `0` vacía que carga `"Title"` por nombre), `MetalUnitSetupActivity.java` (selector SAF con `SHOW_ADVANCED=true` para memoria interna y tarjeta SD externa), `MetalUnitObbBuilder.java` (reconstructor OBB zipalign-16 + decodificador DXT1/DXT5 + verificación CRC32) y `MetalUnitBundle.java` / `mu_bundle.py` (desempaquetador UnityFS LZ4 para los 22 bundles Addressables necesarios).
 - **Resultados de `make_generic.py` + `ObbTest`**:
-  - `MetalUnit-v1.0-launcher.apk`: **49 MB** (frente a 254 MB de la Full).
+  - `MetalUnit-v1.0.1-launcher.apk`: **49 MB** (frente a 268 MB de la Full).
   - Recursos extraídos al vuelo de la copia de Steam del usuario: **3 728 texturas** (`3 220` idénticas + `504` DXT + `4` UI parcheadas), **2 518 audios** (100 %) y **10 fuentes** (100 %).
   - Requiere exactamente **30 archivos** de `MetalUnit_Data` (8 en raíz + 22 `.bundle` en `StreamingAssets/aa/StandaloneWindows64/`, más `globalgamemanagers` como marcador de carpeta).
 

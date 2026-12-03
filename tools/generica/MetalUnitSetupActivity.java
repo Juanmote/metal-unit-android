@@ -290,9 +290,10 @@ public class MetalUnitSetupActivity extends Activity {
 
     String generate(Uri tree) throws Exception {
         mTree = tree;
+        mListCache.clear();
         String dataId = findDataDir(tree);
         if (dataId == null) {
-            return t("En esa carpeta no está " + DATA_DIR + ". Elige la carpeta del juego (o la propia " + DATA_DIR + ").",
+            return t("En esa carpeta no se encontraron los datos de " + DATA_DIR + ". Elige la carpeta del juego (o la propia " + DATA_DIR + ").",
                     DATA_DIR + " was not found there. Choose the game folder (or " + DATA_DIR + " itself).");
         }
         // Busca la variante que encaja con los archivos del usuario
@@ -341,7 +342,7 @@ public class MetalUnitSetupActivity extends Activity {
         return null;
     }
 
-    // Lista los hijos de un documento del árbol: nombre -> {docId, mime, size}
+    // Lista los hijos de un documento del árbol: nombre en minúsculas -> {docId, mime, size}
     HashMap<String, String[]> listChildren(String docId) {
         HashMap<String, String[]> out = mListCache.get(docId);
         if (out != null) return out;
@@ -355,7 +356,10 @@ public class MetalUnitSetupActivity extends Activity {
                     DocumentsContract.Document.COLUMN_MIME_TYPE,
                     DocumentsContract.Document.COLUMN_SIZE}, null, null, null);
             while (c != null && c.moveToNext()) {
-                out.put(c.getString(1), new String[]{c.getString(0), c.getString(2), c.isNull(3) ? "-1" : c.getString(3)});
+                String nm = c.getString(1);
+                if (nm != null) {
+                    out.put(nm.toLowerCase(Locale.ROOT), new String[]{c.getString(0), c.getString(2), c.isNull(3) ? "-1" : c.getString(3)});
+                }
             }
         } finally {
             if (c != null) c.close();
@@ -364,35 +368,69 @@ public class MetalUnitSetupActivity extends Activity {
         return out;
     }
 
+    boolean isDataFolder(HashMap<String, String[]> entries) {
+        return entries.containsKey("sharedassets0.assets")
+                || entries.containsKey("sharedassets0.assets.ress")
+                || entries.containsKey("globalgamemanagers");
+    }
+
+    String searchDataDir(String docId, int depth) {
+        HashMap<String, String[]> entries = listChildren(docId);
+        if (isDataFolder(entries)) return docId;
+        if (depth <= 0) return null;
+        String[] direct = entries.get(DATA_DIR.toLowerCase(Locale.ROOT));
+        if (direct != null && DocumentsContract.Document.MIME_TYPE_DIR.equals(direct[1])) {
+            String found = searchDataDir(direct[0], depth - 1);
+            if (found != null) return found;
+        }
+        for (String[] e : entries.values()) {
+            if (!DocumentsContract.Document.MIME_TYPE_DIR.equals(e[1])) continue;
+            String found = searchDataDir(e[0], depth - 1);
+            if (found != null) return found;
+        }
+        return null;
+    }
+
     String findDataDir(Uri tree) {
         mTree = tree;
         try {
             String rootId = DocumentsContract.getTreeDocumentId(tree);
-            HashMap<String, String[]> root = listChildren(rootId);
-            if (root.containsKey("globalgamemanagers")) return rootId;
-            String[] d = root.get(DATA_DIR);
-            if (d != null) return d[0];
-            // Copia de Steam/itch dentro de una subcarpeta (p. ej. "Metal Unit")
-            for (String[] e : root.values()) {
-                if (!DocumentsContract.Document.MIME_TYPE_DIR.equals(e[1])) continue;
-                String[] dd = listChildren(e[0]).get(DATA_DIR);
-                if (dd != null) return dd[0];
-            }
+            return searchDataDir(rootId, 3);
         } catch (Exception ignored) { }
         return null;
     }
 
-    // Busca un archivo por su ruta relativa a AShortHike_Data
-    String[] resolve(String dataId, String rel) {
+    String[] resolvePath(String dataId, String rel) {
         String[] parts = rel.split("/");
         String id = dataId;
         String[] f = null;
         for (int i = 0; i < parts.length; i++) {
-            f = listChildren(id).get(parts[i]);
+            f = listChildren(id).get(parts[i].toLowerCase(Locale.ROOT));
             if (f == null) return null;
             id = f[0];
         }
         return f;
+    }
+
+    // Busca un archivo por su ruta relativa a MetalUnit_Data (insensible a mayúsculas y con rutas alternativas para bundles)
+    String[] resolve(String dataId, String rel) {
+        String[] f = resolvePath(dataId, rel);
+        if (f != null) return f;
+        int slash = rel.lastIndexOf('/');
+        if (slash >= 0) {
+            String base = rel.substring(slash + 1);
+            String[] alts = new String[] {
+                    "aa/StandaloneWindows64/" + base,
+                    "StandaloneWindows64/" + base,
+                    "StreamingAssets/" + base,
+                    base
+            };
+            for (String alt : alts) {
+                f = resolvePath(dataId, alt);
+                if (f != null) return f;
+            }
+        }
+        return null;
     }
 
     static String filePart(String src) {
@@ -404,10 +442,14 @@ public class MetalUnitSetupActivity extends Activity {
         HashMap<String, Uri> uris = new HashMap<String, Uri>();
         for (MetalUnitObbBuilder.Src s : b.mSrcs) {
             String file = filePart(s.name);
+            if (uris.containsKey(file)) continue;
             String[] f = resolve(dataId, file);
             if (f == null) return t("Falta el archivo ", "Missing file ") + DATA_DIR + "/" + file;
-            long size = Long.parseLong(f[2]);
-            if (size >= 0 && size != s.size) return DATA_DIR + "/" + file + t(" es de otra versión", " is from another version");
+            long size = -1;
+            try { size = Long.parseLong(f[2]); } catch (Exception ignored) { }
+            if (size > 0 && size != s.size) {
+                return DATA_DIR + "/" + file + t(" es de otra versión (", " is from another version (") + size + " / " + s.size + ")";
+            }
             uris.put(file, DocumentsContract.buildDocumentUriUsingTree(mTree, f[0]));
         }
         mSrcUris = uris;

@@ -8,12 +8,12 @@ Port no oficial de **Metal Unit** (JellySnow Studio / NEOWIZ) para dispositivos 
 
 ---
 
-## Características del port Android (`v1.0`)
+## Características del port Android (`v1.0.1`)
 
 - **Paridad gráfica 1:1 con PC (Steam)**:
   - Reconstrucción 1:1 de todos los shaders propios de PC (DXBC → `HLSLcc` → OpenGL ES 3): agua del bosque, alerta roja, siluetas, balanceo de vegetación, hologramas, portales, etc.
   - Reparados los sprites `Tiled`/`Sliced` de paralaje a FullRect 1:1 y materiales con `ETC1_EXTERNAL_ALPHA`.
-  - Soporte nativo de cualquier relación de aspecto (16:9, 20:9, 4:3, etc.) sin franjas negras (`Letterboxing` desactivado por defecto).
+  - Soporte nativo y autoajuste de interfaz (`CanvasScaler Expand` + `resizeableActivity`) para cualquier relación de aspecto (**16:9, 20:9, 4:3, 8:7, 3:2, 1:1**) sin franjas negras ni recortes (`Letterboxing` desactivado por defecto).
 - **Rendimiento y vídeo**:
   - Selector de **60 FPS / 120 FPS** en *Opciones → Vídeo*.
   - **6 Filtros de imagen** (*Nítido, Nítido suav., Suave, Scanlines, CRT, CRT curvo*) y **6 Perfiles de color** (*Original, TV antigua, Vívido, Noche, Sepia, Pantalla verde*) integrados en *Opciones → Vídeo* con vista previa en vivo en los 9 idiomas del juego.
@@ -35,7 +35,7 @@ Port no oficial de **Metal Unit** (JellySnow Studio / NEOWIZ) para dispositivos 
 2. Copia la carpeta **`MetalUnit_Data`** (o solo los **30 archivos exactos** listados abajo manteniendo la misma estructura de subcarpetas) a tu dispositivo Android — puede estar tanto en la **memoria interna** como en una **tarjeta SD externa**.
 
 ### Paso 2 — Instalar y configurar el Launcher (solo la primera vez)
-1. Instala **`MetalUnit-v1.0-launcher.apk`** (49 MB, requiere Android 7.0+ / API 24, `arm64-v8a`).
+1. Instala **`MetalUnit-v1.0.1-launcher.apk`** (49 MB, requiere Android 7.0+ / API 24, `arm64-v8a`).
 2. Abre **Metal Unit**. La primera vez aparecerá la pantalla de configuración.
 3. Pulsa **«Seleccionar carpeta del juego»** y elige la carpeta del juego o directamente **`MetalUnit_Data`** (en memoria interna o SD externa).
 4. El launcher desempaquetará los recursos necesarios de tu copia de Steam, verificará los CRC32 y generará el archivo OBB local en `Android/obb/com.juanmote.metalunit/`.
@@ -104,7 +104,7 @@ Si prefieres no copiar la carpeta `MetalUnit_Data` completa, estos son los **30 
 4. **Verificación automática en PC (`tools/generica/ObbTest.java`)**:
    ```bash
    javac -d /tmp/obbtest tools/generica/MetalUnitBundle.java tools/generica/MetalUnitObbBuilder.java tools/generica/ObbTest.java
-   java -cp /tmp/obbtest ObbTest MetalUnit-v1.0-launcher.apk steam-win "/ruta/a/MetalUnit_Data" /tmp/test.obb
+   java -cp /tmp/obbtest ObbTest MetalUnit-v1.0.1-launcher.apk steam-win "/ruta/a/MetalUnit_Data" /tmp/test.obb
    ```
 
 ---

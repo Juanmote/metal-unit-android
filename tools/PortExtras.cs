@@ -323,12 +323,14 @@ public class MetalUnitPostFX : MonoBehaviour
 }
 
 // ============================================================================
-// 4. Runner persistente + puente Android SAF para Exportar/Importar Partida
+// 4. Runner persistente + auto-ajuste 8:7/4:3/16:9 + puente Android SAF (.jly)
 // ============================================================================
 public class PortExtrasRunner : MonoBehaviour
 {
     public static PortExtrasRunner Instance { get; private set; }
     private static Action<string> _statusCallback;
+    private int _lastW;
+    private int _lastH;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Bootstrap()
@@ -350,6 +352,9 @@ public class PortExtrasRunner : MonoBehaviour
         DontDestroyOnLoad(gameObject);
         SceneManager.sceneLoaded += OnSceneLoaded;
         MetalUnitPostFX.AttachToMainCameras();
+        AdaptCanvasesForAspect();
+        _lastW = Screen.width;
+        _lastH = Screen.height;
     }
 
     private void OnDestroy()
@@ -357,9 +362,38 @@ public class PortExtrasRunner : MonoBehaviour
         SceneManager.sceneLoaded -= OnSceneLoaded;
     }
 
+    private void Update()
+    {
+        if (Screen.width != _lastW || Screen.height != _lastH)
+        {
+            _lastW = Screen.width;
+            _lastH = Screen.height;
+            AdaptCanvasesForAspect();
+        }
+    }
+
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
         MetalUnitPostFX.AttachToMainCameras();
+        AdaptCanvasesForAspect();
+    }
+
+    /// <summary>
+    /// En pantallas 8:7, 4:3 o 1:1 (más cuadradas que 16:9), CanvasScaler con MatchHeight
+    /// recorta los laterales de menús y HUD. ScreenMatchMode.Expand escala para que el 1920x1080
+    /// quepa completo en cualquier relación de aspecto (8:7, 4:3, 3:2, 16:9, 20:9).
+    /// </summary>
+    private static void AdaptCanvasesForAspect()
+    {
+        UnityEngine.UI.CanvasScaler[] scalers = FindObjectsOfType<UnityEngine.UI.CanvasScaler>(true);
+        for (int i = 0; i < scalers.Length; i++)
+        {
+            UnityEngine.UI.CanvasScaler cs = scalers[i];
+            if (cs != null && cs.uiScaleMode == UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize && cs.referenceResolution.x >= 1280f)
+            {
+                cs.screenMatchMode = UnityEngine.UI.CanvasScaler.ScreenMatchMode.Expand;
+            }
+        }
     }
 
     public static void ExportSave(Action<string> onStatus)

@@ -31,10 +31,10 @@ if [ "$METALUNIT_GENERIC" = "1" ]; then
   echo "[MU-LAUNCHER] Archivos del launcher genérico instalados en UnityProject"
 else
   rm -f "$PROJ_DIR/Assets/Scripts/PortAndroid/MetalUnitBoot.cs" \
-        "$PROJ_DIR/Assets/Plugins/Android/AndroidManifest.xml" \
         "$PROJ_DIR/Assets/Plugins/Android/MetalUnitSetupActivity.java" \
         "$PROJ_DIR/Assets/Plugins/Android/MetalUnitObbBuilder.java" \
         "$PROJ_DIR/Assets/Plugins/Android/MetalUnitBundle.java"
+  cp "$REPO_DIR/tools/AndroidManifest-full.xml" "$PROJ_DIR/Assets/Plugins/Android/AndroidManifest.xml"
 fi
 
 # 2. Preparar keystore temporal dentro de $BUILD_DIR (se borra dentro del contenedor al terminar)
