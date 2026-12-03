@@ -1,21 +1,25 @@
-# Metal Unit para Android — Estado final v1.0.1 (3-dic-2026)
+# Metal Unit para Android — Estado final v1.0.2 (3-dic-2026)
 
-> **Estado**: **PORT COMPLETADO Y VERIFICADO** (`v1.0.1`, build `221`, Full + Launcher sin copyright con nomenclatura unificada). Draft Releases listos en ambos repositorios de GitHub pendientes de confirmación final en dispositivo.
+> **Estado**: **PORT COMPLETADO Y VERIFICADO** (`v1.0.2`, build `222`, Full + Launcher sin copyright con nomenclatura unificada). Draft Releases listos en ambos repositorios de GitHub pendientes de confirmación final en dispositivo.
 
-## Repositorios y descargas finales (`v1.0.1`)
+## Repositorios y descargas finales (`v1.0.2`)
 - **Repositorio launcher sin copyright**: https://github.com/Juanmote/metal-unit-android
-  - **APK launcher (`MetalUnit-v1.0.1-launcher.apk`, 49 MB, `arm64-v8a` IL2CPP, OpenGL ES 3, firmada `v1+v2+v3` con clave `mod`)**:
-    - Google Drive: https://drive.google.com/file/d/1FkwNV009oWsuum5BdCCgOMlh8Lvpb_Ta/view (ID `1FkwNV009oWsuum5BdCCgOMlh8Lvpb_Ta`)
+  - **APK launcher (`MetalUnit-v1.0.2-launcher.apk`, 49 MB, `arm64-v8a` IL2CPP, OpenGL ES 3, firmada `v1+v2+v3` con clave `mod`)**:
+    - Google Drive: https://drive.google.com/file/d/1BljYpVzGEEpFh6rf-dOHT-uCswdx8ZEL/view (ID `1BljYpVzGEEpFh6rf-dOHT-uCswdx8ZEL`)
     - Telegram (`@JUANMOTEBOT`, 2 partes `.7z` enviadas).
-    - **Verificada 100 % byte a byte con `ObbTest`** contra la copia original de Steam (`OK steam-win 1229623501 bytes`, 0 audios/fuentes con copyright en el molde, 3 728 texturas + 2 518 audios + 10 fuentes extraídos al vuelo desde los 30 archivos de `MetalUnit_Data` en memoria interna o tarjeta SD externa).
+    - **Verificada 100 % byte a byte con `java -Xmx64m ObbTest`** contra la copia original de Steam (`OK steam-win 1229623501 bytes`, pico de RAM < 1,5 MB, 0 audios/fuentes con copyright en el molde, 3 728 texturas + 2 518 audios + 10 fuentes extraídos al vuelo desde los 30 archivos de `MetalUnit_Data` en memoria interna o tarjeta SD externa).
 - **Repositorio completo (privado)**: https://github.com/Juanmote/metal-unit-android-full
-  - **APK completa (`MetalUnit-v1.0.1-full.apk`, 268 MB, `versionCode=221`, firmada con clave `mod`)**:
-    - Google Drive: https://drive.google.com/file/d/1Mh-BlWeCx5UlQwKuIWo9AGnFvY0tMvGm/view (ID `1Mh-BlWeCx5UlQwKuIWo9AGnFvY0tMvGm`)
+  - **APK completa (`MetalUnit-v1.0.2-full.apk`, 268 MB, `versionCode=222`, firmada con clave `mod`)**:
+    - Google Drive: https://drive.google.com/file/d/1WZ_qD9nBxm8umyRbkzMKmUPxINHT3TxG/view (ID `1WZ_qD9nBxm8umyRbkzMKmUPxINHT3TxG`)
     - Telegram (`@JUANMOTEBOT`, 6 partes `.7z` enviadas).
 - **Carpeta Google Drive del proyecto**: https://drive.google.com/drive/folders/1Ze8ZyhRVAIl7Q7zwbfwyL7LCGw-bp5Ww
 - Compilado localmente en Docker (`unityci/editor:ubuntu-2021.3.45f1-android-3`) con **`Resultado: Succeeded errores=0`**, `Hidden/MetalUnitPortPostFX` compilado y `SaveSafBridge` verificado en `classes.dex`.
 
-## Resumen de hitos y arreglos completados (v0.2.0 → v1.0.1)
+## Resumen de hitos y arreglos completados (v0.2.0 → v1.0.2)
+
+### 0-septies. Fix `OutOfMemoryError` en bundles de 138 MB y fix definitivo `8:7` en Gradle (`v1.0.2`, build `222`)
+- **Streaming de bloques sin comprimir en el Launcher (`tools/generica/MetalUnitBundle.java`)**: `chapter2(forestia)_scenes_all.bundle` contiene un bloque sin comprimir de 138,8 MB que provocaba `OutOfMemoryError` en el heap de 256 MB de Android. Cambiado a copia en streaming con buffer fijo de 256 KB y reutilización de buffers LZ4 (verificado con `java -Xmx64m ObbTest` → `OK steam-win 1229623501 bytes`) + `android:largeHeap="true"` en `AndroidManifest.xml`.
+- **Fix definitivo `8:7` en `UnityPlayerActivity` (`tools/BuildAndroid.cs`)**: Unity sobreescribía `android:resizeableActivity="false"` en `unityLibrary/src/main/AndroidManifest.xml` al exportar el proyecto Gradle. Añadido `MetalUnitGradleManifestPostProcessor` (`IPostGenerateGradleAndroidProject`) que parchea `android:resizeableActivity="true"` y `sensorLandscape` directamente en el manifest Gradle antes de compilar (verificado con `aapt2 dump xmltree` en ambas APKs `v1.0.2`).
 
 ### 0-sexies. Corrección SAF Launcher, autoajuste 8:7 y nomenclatura unificada (`v1.0.1`, build `221`)
 - **Reconocimiento robusto de archivos Steam vía SAF (`tools/generica/MetalUnitSetupActivity.java`)**:

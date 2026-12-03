@@ -238,3 +238,30 @@ public static class BuildAndroid
         }
     }
 }
+
+public class MetalUnitGradleManifestPostProcessor : UnityEditor.Android.IPostGenerateGradleAndroidProject
+{
+    public int callbackOrder { get { return 999; } }
+
+    public void OnPostGenerateGradleAndroidProject(string path)
+    {
+        string[] manifests = new[]
+        {
+            Path.Combine(path, "src/main/AndroidManifest.xml"),
+            Path.Combine(path, "../launcher/src/main/AndroidManifest.xml")
+        };
+        foreach (string mf in manifests)
+        {
+            if (!File.Exists(mf)) continue;
+            string txt = File.ReadAllText(mf);
+            string orig = txt;
+            txt = txt.Replace("android:resizeableActivity=\"false\"", "android:resizeableActivity=\"true\"");
+            txt = txt.Replace("android:screenOrientation=\"landscape\"", "android:screenOrientation=\"sensorLandscape\"");
+            if (txt != orig)
+            {
+                File.WriteAllText(mf, txt);
+                Debug.Log("[MU-MANIFEST] Patched resizeableActivity=true in " + mf);
+            }
+        }
+    }
+}

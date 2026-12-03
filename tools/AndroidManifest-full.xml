@@ -5,6 +5,8 @@
         <activity android:name="com.unity3d.player.UnityPlayerActivity"
             android:theme="@style/UnityThemeSelector"
             android:screenOrientation="sensorLandscape"
+            android:resizeableActivity="true"
+            tools:replace="android:resizeableActivity,android:screenOrientation"
             android:configChanges="orientation|screenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode"
             android:exported="true">
             <intent-filter>

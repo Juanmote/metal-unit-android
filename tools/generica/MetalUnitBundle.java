@@ -120,7 +120,10 @@ public class MetalUnitBundle {
         for (int i = 0; i < nb; i++) {
             bu[i] = be32(info, q); bc[i] = be32(info, q + 4); bf[i] = be16(info, q + 8);
             q += 10;
-            maxC = Math.max(maxC, bc[i]); maxU = Math.max(maxU, bu[i]);
+            if ((bf[i] & 0x3F) != 0) {
+                maxC = Math.max(maxC, bc[i]);
+                maxU = Math.max(maxU, bu[i]);
+            }
         }
         int nn = be32(info, q); q += 4;
         for (int i = 0; i < nn; i++) {
@@ -130,12 +133,29 @@ public class MetalUnitBundle {
             nodes.put(new String(info, q, e - q, StandardCharsets.UTF_8), new long[]{off, sz});
             q = e + 1;
         }
-        byte[] cbuf = new byte[maxC];
-        BufferedOutputStream os = new BufferedOutputStream(new FileOutputStream(out), 1 << 20);
+        // Bloques sin comprimir (p. ej. 138 MB) se copian en streaming de 256 KB para no agotar el heap de Android
+        byte[] streamBuf = new byte[262144];
+        byte[] cbuf = maxC > 0 ? new byte[maxC] : null;
+        byte[] ubuf = maxU > 0 ? new byte[maxU] : null;
+        BufferedOutputStream os = new BufferedOutputStream(new FileOutputStream(out), 262144);
         try {
             for (int i = 0; i < nb; i++) {
-                pos = readFully(ch, pos, cbuf, bc[i]);
-                os.write(decomp(cbuf, bc[i], bu[i], bf[i] & 0x3F), 0, bu[i]);
+                int comp = bf[i] & 0x3F;
+                if (comp == 0) {
+                    int rem = bc[i];
+                    while (rem > 0) {
+                        int n = Math.min(streamBuf.length, rem);
+                        pos = readFully(ch, pos, streamBuf, n);
+                        os.write(streamBuf, 0, n);
+                        rem -= n;
+                    }
+                } else if (comp == 2 || comp == 3) {
+                    pos = readFully(ch, pos, cbuf, bc[i]);
+                    lz4(cbuf, bc[i], ubuf, bu[i]);
+                    os.write(ubuf, 0, bu[i]);
+                } else {
+                    throw new IOException("Compresión de bundle no soportada: " + comp);
+                }
             }
         } finally {
             os.close();

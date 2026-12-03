@@ -1,13 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.unity3d.player" xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.VIBRATE" />
-    <application android:resizeableActivity="true">
+    <application android:resizeableActivity="true" android:largeHeap="true">
         <!-- Pantalla de arranque: pide la carpeta del juego (memoria interna o SD externa) la primera vez y genera la OBB. -->
         <activity android:name="com.juanmote.metalunit.MetalUnitSetupActivity"
             android:icon="@mipmap/app_icon"
             android:roundIcon="@mipmap/app_icon_round"
             android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen"
             android:screenOrientation="sensorLandscape"
+            android:resizeableActivity="true"
             android:configChanges="orientation|screenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode"
             android:exported="true">
             <intent-filter>
@@ -16,7 +17,12 @@
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity android:name="com.unity3d.player.UnityPlayerActivity" android:theme="@style/UnityThemeSelector" android:exported="false">
+        <activity android:name="com.unity3d.player.UnityPlayerActivity"
+            android:theme="@style/UnityThemeSelector"
+            android:screenOrientation="sensorLandscape"
+            android:resizeableActivity="true"
+            tools:replace="android:resizeableActivity,android:screenOrientation"
+            android:exported="false">
             <meta-data android:name="unityplayer.UnityActivity" android:value="true" />
         </activity>
     </application>
